@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BikeHub - Aluguel e Venda de Bikes e E-Bikes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        header {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            transition: opacity 0.3s;
+            font-weight: 500;
+        }
+
+        nav a:hover {
+            opacity: 0.8;
+        }
+
+        .hero {
+            background: linear-gradient(rgba(0, 184, 148, 0.8), rgba(0, 206, 201, 0.8)),
+                        url('https://images.unsplash.com/photo-1571333250630-f0230c320b6d?w=1200&h=600&fit=crop') center/cover;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            margin-top: 70px;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .hero-content p {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: #fdcb6e;
+            color: #2d3436;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            border: none;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(253, 203, 110, 0.4);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #00b894;
+        }
+
+        section {
+            padding: 5rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #2d3436;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #636e72;
+            margin-bottom: 3rem;
+            font-size: 1.1rem;
+        }
+
+        .filter-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.8rem 2rem;
+            background: white;
+            border: 2px solid #00b894;
+            color: #00b894;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: #00b894;
+            color: white;
+        }
+
+        .bikes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .bike-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+
+        .bike-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        }
+
+        .bike-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .bike-info {
+            padding: 1.5rem;
+        }
+
+        .bike-type {
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            background: #00b894;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .bike-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #2d3436;
+        }
+
+        .bike-info p {
+            color: #636e72;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        .bike-specs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .spec {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.9rem;
+            color: #636e72;
+        }
+
+        .price-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #dfe6e9;
+        }
+
+        .price {
+            font-size: 1.8rem;
+            color: #00b894;
+            font-weight: bold;
+        }
+
+        .price-label {
+            font-size: 0.8rem;
+            color: #636e72;
+        }
+
+        .features {
+            background: white;
+            padding: 5rem 2rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature h3 {
+            margin-bottom: 0.5rem;
+            color: #2d3436;
+        }
+
+        .contact {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .contact h2 {
+            color: white;
+        }
+
+        .contact-info {
+            margin-top: 2rem;
+            font-size: 1.1rem;
+        }
+
+        footer {
+            background: #2d3436;
+            color: white;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close {
+            position: absolute;
+            right: 1.5rem;
+            top: 1rem;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #636e72;
+        }
+
+        .close:hover {
+            color: #2d3436;
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+
+            nav ul {
+                display: none;
+            }
+
+            .bikes-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">🚴 BikeHub</div>
+            <ul>
+                <li><a href="#home">Início</a></li>
+                <li><a href="#bikes">Bikes</a></li>
+                <li><a href="#features">Vantagens</a></li>
+                <li><a href="#contato">Contato</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>Pedale com Estilo e Sustentabilidade</h1>
+            <p>Alugue ou compre sua bike ideal</p>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a href="#bikes" class="btn">Ver Bikes</a>
+                <a href="#contato" class="btn btn-secondary">Fale Conosco</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="bikes">
+        <h2>Nossas Bikes</h2>
+        <p class="section-subtitle">Escolha entre aluguel ou compra</p>
+
+        <div class="filter-tabs">
+            <button class="filter-btn active" onclick="filterBikes('todos')">Todas</button>
+            <button class="filter-btn" onclick="filterBikes('tradicional')">Tradicionais</button>
+            <button class="filter-btn" onclick="filterBikes('eletrica')">E-Bikes</button>
+            <button class="filter-btn" onclick="filterBikes('mountain')">Mountain</button>
+        </div>
+
+        <div class="bikes-grid" id="bikesGrid"></div>
+    </section>
+
+    <section id="features" class="features">
+        <h2>Por que escolher a BikeHub?</h2>
+        <div class="features-grid">
+            <div class="feature">
+                <div class="feature-icon">✓</div>
+                <h3>Garantia Total</h3>
+                <p>Todas as bikes com garantia e manutenção incluída</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <h3>Entrega Rápida</h3>
+                <p>Receba em casa em até 24h</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">💚</div>
+                <h3>Sustentável</h3>
+                <p>Contribua para um planeta mais verde</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">💰</div>
+                <h3>Melhor Preço</h3>
+                <p>Planos flexíveis e descontos especiais</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contato" class="contact">
+        <h2>Entre em Contato</h2>
+        <div class="contact-info">
+            <p>📞 (11) 90760-0320</p>
+            <p>📧 contato@bikehub.com.br</p>
+            <p>📍 Rua das Bikes, 123 - São Paulo, SP</p>
+            <p style="margin-top: 1.5rem;">Horário: Seg a Sáb das 9h às 19h</p>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 BikeHub - Aluguel e Venda de Bikes. Todos os direitos reservados.</p>
+    </footer>
+
+    <div id="bikeModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        const bikes = [
+            {
+                id: 1,
+                name: 'Urban Classic',
+                type: 'tradicional',
+                category: 'Tradicional',
+                description: 'Perfeita para a cidade, com design clássico e confortável',
+                image: 'https://images.unsplash.com/photo-1485965120184-e220f721d03e?w=400&h=300&fit=crop',
+                specs: { velocidades: '7', peso: '12kg', tamanho: 'M/L' },
+                rentalPrice: 'R$ 25/dia',
+                salePrice: 'R$ 1.890',
+                features: ['Cesto frontal', 'Iluminação LED', 'Bagageiro traseiro', 'Campainha']
+            },
+            {
+                id: 2,
+                name: 'E-Power Pro',
+                type: 'eletrica',
+                category: 'E-Bike',
+                description: 'E-bike potente com autonomia de 80km',
+                image: 'https://images.unsplash.com/photo-1559348349-86f1f65817fe?w=400&h=300&fit=crop',
+                specs: { velocidades: 'Elétrica', peso: '22kg', autonomia: '80km' },
+                rentalPrice: 'R$ 80/dia',
+                salePrice: 'R$ 8.490',
+                features: ['Bateria removível', 'Display LCD', 'Freios a disco', 'Assistência elétrica']
+            },
+            {
+                id: 3,
+                name: 'Mountain Explorer',
+                type: 'mountain',
+                category: 'Mountain Bike',
+                description: 'Para trilhas e aventuras off-road',
+                image: 'https://images.unsplash.com/photo-1576435728678-68d0fbf94e91?w=400&h=300&fit=crop',
+                specs: { velocidades: '21', peso: '14kg', suspensão: 'Dianteira' },
+                rentalPrice: 'R$ 45/dia',
+                salePrice: 'R$ 3.290',
+                features: ['Suspensão dianteira', 'Pneus off-road', 'Freios a disco', 'Quadro alumínio']
+            },
+            {
+                id: 4,
+                name: 'E-City Smart',
+                type: 'eletrica',
+                category: 'E-Bike',
+                description: 'E-bike urbana compacta e inteligente',
+                image: 'https://images.unsplash.com/photo-1532298229144-0ec0c57515c7?w=400&h=300&fit=crop',
+                specs: { velocidades: 'Elétrica', peso: '18kg', autonomia: '60km' },
+                rentalPrice: 'R$ 65/dia',
+                salePrice: 'R$ 6.890',
+                features: ['Dobrável', 'GPS integrado', 'Conexão Bluetooth', 'Carregamento USB']
+            }
+        ];
+
+        let currentFilter = 'todos';
+
+        function renderBikes() {
+            const grid = document.getElementById('bikesGrid');
+            const filteredBikes = currentFilter === 'todos' 
+                ? bikes 
+                : bikes.filter(bike => bike.type === currentFilter);
+
+            grid.innerHTML = filteredBikes.map(bike => `
+                <div class="bike-card" onclick="openModal(${bike.id})">
+                    <img src="${bike.image}" alt="${bike.name}" class="bike-image">
+                    <div class="bike-info">
+                        <span class="bike-type">${bike.category}</span>
+                        <h3>${bike.name}</h3>
+                        <p>${bike.description}</p>
+                        <div class="bike-specs">
+                            ${Object.entries(bike.specs).map(([key, value]) => 
+                                `<span class="spec">⚙️ ${value}</span>`
+                            ).join('')}
+                        </div>
+                        <div class="price-section">
+                            <div>
+                                <div class="price-label">Aluguel</div>
+                                <div class="price" style="font-size: 1.2rem;">${bike.rentalPrice}</div>
+                            </div>
+                            <div>
+                                <div class="price-label">Compra</div>
+                                <div class="price" style="font-size: 1.2rem;">${bike.salePrice}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterBikes(type) {
+            currentFilter = type;
+            
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            renderBikes();
+        }
+
+        function openModal(bikeId) {
+            const bike = bikes.find(b => b.id === bikeId);
+            const modal = document.getElementById('bikeModal');
+            const modalBody = document.getElementById('modalBody');
+
+            modalBody.innerHTML = `
+                <img src="${bike.image}" alt="${bike.name}" class="modal-image">
+                <span class="bike-type">${bike.category}</span>
+                <h2>${bike.name}</h2>
+                <p style="color: #636e72; margin: 1rem 0;">${bike.description}</p>
+                
+                <h3 style="margin-top: 1.5rem;">Especificações:</h3>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin: 1rem 0;">
+                    ${Object.entries(bike.specs).map(([key, value]) => 
+                        `<span class="spec" style="background: #f0f0f0; padding: 0.5rem 1rem; border-radius: 20px;">
+                            ${key}: ${value}
+                        </span>`
+                    ).join('')}
+                </div>
+
+                <h3 style="margin-top: 1.5rem;">Recursos:</h3>
+                <ul style="margin: 1rem 0; padding-left: 1.5rem; color: #636e72;">
+                    ${bike.features.map(feature => `<li>${feature}</li>`).join('')}
+                </ul>
+
+                <div style="display: flex; justify-content: space-between; margin-top: 2rem; padding-top: 1rem; border-top: 2px solid #dfe6e9;">
+                    <div>
+                        <div style="color: #636e72; font-size: 0.9rem;">Aluguel</div>
+                        <div style="font-size: 2rem; color: #00b894; font-weight: bold;">${bike.rentalPrice}</div>
+                    </div>
+                    <div>
+                        <div style="color: #636e72; font-size: 0.9rem;">Compra</div>
+                        <div style="font-size: 2rem; color: #00b894; font-weight: bold;">${bike.salePrice}</div>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                    <button class="btn" style="flex: 1;" onclick="alert('Funcionalidade de aluguel em breve!')">Alugar Agora</button>
+                    <button class="btn btn-secondary" style="flex: 1;" onclick="alert('Funcionalidade de compra em breve!')">Comprar</button>
+                </div>
+            `;
+
+            modal.style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('bikeModal').style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('bikeModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        }
+
+        renderBikes();
+    </script>
+</body>
+</html>
